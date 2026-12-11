@@ -5,5 +5,7 @@
   "item.citizenrunes.rune_fragment": "Éclat runique",
   "message.citizenrunes.need_smith": "Seul un forgeron peut étudier ce livre.",
   "message.citizenrunes.already_known": "Tu connais déjà cette rune.",
-  "message.citizenrunes.rune_learned": "Tu as appris la rune : %s."
+  "message.citizenrunes.rune_learned": "Tu as appris la rune : %s.",
+  "item.citizenrunes.rune_book_givre": "Livre de rune : Givre",
+  "item.citizenrunes.rune_fragment_givre": "Éclat runique de Givre"
 }
