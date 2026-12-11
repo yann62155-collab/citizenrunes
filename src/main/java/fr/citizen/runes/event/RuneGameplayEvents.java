@@ -24,6 +24,7 @@ public final class RuneGameplayEvents {
         String runeId;
         if (held.is(ModItems.RUNE_FRAGMENT.get())) runeId = "flamme";
         else if (held.is(ModItems.RUNE_FRAGMENT_GIVRE.get())) runeId = "givre";
+        else if (held.is(ModItems.RUNE_FRAGMENT_FOUDRE.get())) runeId = "foudre";
         else return;
 
         ItemStack equipment = player.getOffhandItem();
@@ -60,6 +61,9 @@ public final class RuneGameplayEvents {
             event.getEntity().igniteForSeconds(4.0F);
         } else if (RunicEquipment.hasRune(weapon, "givre")) {
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+        } else if (RunicEquipment.hasRune(weapon, "foudre")) {
+            event.setAmount(event.getAmount() + 2.0F);
+            event.getEntity().addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
         }
     }
 }

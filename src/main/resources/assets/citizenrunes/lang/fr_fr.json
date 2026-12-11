@@ -7,5 +7,7 @@
   "message.citizenrunes.already_known": "Tu connais déjà cette rune.",
   "message.citizenrunes.rune_learned": "Tu as appris la rune : %s.",
   "item.citizenrunes.rune_book_givre": "Livre de rune : Givre",
-  "item.citizenrunes.rune_fragment_givre": "Éclat runique de Givre"
+  "item.citizenrunes.rune_fragment_givre": "Éclat runique de Givre",
+  "item.citizenrunes.rune_book_foudre": "Livre de rune : Foudre",
+  "item.citizenrunes.rune_fragment_foudre": "Éclat runique de Foudre"
 }
