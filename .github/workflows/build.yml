@@ -28,6 +28,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: gradle build --no-daemon
+      - name: GameTests (interface, gravure, persistance, duplication)
+        run: gradle runGameTestServer --no-daemon
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:

@@ -1,12 +1,17 @@
 package fr.citizen.runes.menu;
 
-import fr.citizen.runes.registry.ModBlocks;
-import fr.citizen.runes.registry.ModItems;
+import fr.citizen.runes.core.ForgeronCheck;
+import fr.citizen.runes.core.RuneKnowledge;
+import fr.citizen.runes.core.RuneTypes;
 import fr.citizen.runes.item.RunicEquipment;
+import fr.citizen.runes.registry.ModBlocks;
+import fr.citizen.runes.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,40 +20,42 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.MaceItem;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.Level;
 
+/**
+ * Etabli runique : case equipement (arme/armure) + case eclat, bouton GRAVER.
+ * Tout se decide cote serveur ; les objets poses sont rendus a la fermeture (ou au sol si l'inventaire est plein,
+ * si le joueur est mort ou deconnecte), comme l'etabli vanilla.
+ */
 public final class RuneWorkbenchMenu extends AbstractContainerMenu {
+    public static final int BUTTON_ENGRAVE = 0;
+    public static final int SLOT_EQUIPMENT = 0;
+    public static final int SLOT_FRAGMENT = 1;
+    private static final int INV_START = 2;
+    private static final int HOTBAR_START = INV_START + 27;
+    private static final int INV_END = HOTBAR_START + 9;
+
     private final Container inputs;
     private final ContainerLevelAccess access;
     private final BlockPos blockPos;
 
+    /** Constructeur client (ouvert par le paquet du serveur). */
     public RuneWorkbenchMenu(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
         this(id, inventory, new SimpleContainer(2), ContainerLevelAccess.NULL, data.readBlockPos());
     }
 
     public RuneWorkbenchMenu(int id, Inventory inventory, Container inputs, ContainerLevelAccess access, BlockPos pos) {
-        super(fr.citizen.runes.registry.ModMenus.RUNE_WORKBENCH.get(), id);
+        super(ModMenus.RUNE_WORKBENCH.get(), id);
         checkContainerSize(inputs, 2);
         this.inputs = inputs;
         this.access = access;
         this.blockPos = pos;
 
-        this.addSlot(new Slot(inputs, 0, 44, 35) {
-            @Override public boolean mayPlace(ItemStack stack) { return isCombatEquipment(stack); }
+        this.addSlot(new Slot(inputs, SLOT_EQUIPMENT, 44, 35) {
+            @Override public boolean mayPlace(ItemStack stack) { return RuneTypes.isCombatEquipment(stack); }
             @Override public int getMaxStackSize() { return 1; }
         });
-        this.addSlot(new Slot(inputs, 1, 80, 35) {
-            @Override public boolean mayPlace(ItemStack stack) { return isRuneFragment(stack); }
-            @Override public int getMaxStackSize() { return 1; }
+        this.addSlot(new Slot(inputs, SLOT_FRAGMENT, 80, 35) {
+            @Override public boolean mayPlace(ItemStack stack) { return RuneTypes.isFragment(stack); }
         });
 
         for (int row = 0; row < 3; row++) {
@@ -61,64 +68,47 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
         }
     }
 
-    private static boolean isCombatEquipment(ItemStack stack) {
-        if (stack.isEmpty() || !stack.isDamageableItem()) return false;
-        return stack.getItem() instanceof ArmorItem || stack.getItem() instanceof SwordItem
-                || stack.getItem() instanceof AxeItem || stack.getItem() instanceof TridentItem
-                || stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem
-                || stack.getItem() instanceof MaceItem;
-    }
-
-    private static boolean isRuneFragment(ItemStack stack) {
-        return stack.is(ModItems.RUNE_FRAGMENT.get())
-                || stack.is(ModItems.RUNE_FRAGMENT_GIVRE.get())
-                || stack.is(ModItems.RUNE_FRAGMENT_FOUDRE.get());
-    }
+    public BlockPos getBlockPos() { return blockPos; }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id != 0 || !(player instanceof ServerPlayer serverPlayer)) return false;
-        if (!isForgeron(serverPlayer)) {
-            serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.need_smith"), true);
-            return true;
-        }
-
-        ItemStack equipment = inputs.getItem(0);
-        ItemStack fragment = inputs.getItem(1);
-        if (!isCombatEquipment(equipment) || !isRuneFragment(fragment)) {
-            serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.forge_missing_items"), true);
-            return true;
-        }
-
-        String rune = fragment.is(ModItems.RUNE_FRAGMENT.get()) ? "flamme"
-                : fragment.is(ModItems.RUNE_FRAGMENT_GIVRE.get()) ? "givre" : "foudre";
-        if (!serverPlayer.getPersistentData().getCompound("CitizenRunesKnown").getBoolean(rune)) {
-            serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.forge_unknown_rune"), true);
-            return true;
-        }
-        if (!RunicEquipment.applyRune(equipment, rune)) {
-            serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.forge_already_inscribed"), true);
-            return true;
-        }
-
-        fragment.shrink(1);
-        inputs.setChanged();
-        serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.forge_success", rune), true);
+        if (id != BUTTON_ENGRAVE || !(player instanceof ServerPlayer serverPlayer)) return false;
+        engrave(serverPlayer);
         return true;
     }
 
-    private static boolean isForgeron(ServerPlayer player) {
-        try {
-            Class<?> jobs = Class.forName("fr.citizen.metiers.Jobs");
-            Object result = jobs.getMethod("of", java.util.UUID.class).invoke(null, player.getUUID());
-            if (!(result instanceof java.util.Set<?> jobSet)) return false;
-            return jobSet.stream().anyMatch(job -> "forgeron".equalsIgnoreCase(String.valueOf(job)));
-        } catch (ClassNotFoundException absent) {
-            return true;
-        } catch (Throwable error) {
-            fr.citizen.runes.CitizenRunes.LOGGER.warn("Impossible de vérifier le métier du graveur runique", error);
-            return false;
+    /** Resultat d'une tentative de gravure (utilise aussi par les GameTests). */
+    public enum Result { SUCCESS, NOT_SMITH, MISSING_ITEMS, UNKNOWN_RUNE, ALREADY_INSCRIBED }
+
+    public Result engrave(ServerPlayer player) {
+        Result result = tryEngrave(player);
+        switch (result) {
+            case NOT_SMITH -> player.displayClientMessage(Component.translatable("message.citizenrunes.workbench_need_smith"), true);
+            case MISSING_ITEMS -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_missing_items"), true);
+            case UNKNOWN_RUNE -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_unknown_rune"), true);
+            case ALREADY_INSCRIBED -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_already_inscribed"), true);
+            case SUCCESS -> { }
         }
+        return result;
+    }
+
+    private Result tryEngrave(ServerPlayer player) {
+        if (!ForgeronCheck.isForgeron(player)) return Result.NOT_SMITH;
+        ItemStack equipment = inputs.getItem(SLOT_EQUIPMENT);
+        ItemStack fragment = inputs.getItem(SLOT_FRAGMENT);
+        String rune = RuneTypes.fromFragment(fragment);
+        if (!RuneTypes.isCombatEquipment(equipment) || equipment.getCount() != 1 || rune == null) return Result.MISSING_ITEMS;
+        if (!RuneKnowledge.knows(player, rune)) return Result.UNKNOWN_RUNE;
+        if (!RunicEquipment.applyRune(equipment, rune)) return Result.ALREADY_INSCRIBED;
+
+        // un seul eclat consomme par gravure, jamais avant que la rune soit posee
+        fragment.shrink(1);
+        if (fragment.isEmpty()) inputs.setItem(SLOT_FRAGMENT, ItemStack.EMPTY);
+        inputs.setChanged();
+        broadcastChanges();
+        access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F));
+        player.displayClientMessage(Component.translatable("message.citizenrunes.forge_success", RuneTypes.name(rune)), true);
+        return Result.SUCCESS;
     }
 
     @Override
@@ -128,19 +118,34 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        // Shift-click is intentionally disabled until each input path has dedicated
-        // server-side routing; normal slot clicks remain fully supported.
-        return ItemStack.EMPTY;
+        Slot slot = this.slots.get(index);
+        if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+
+        if (index < INV_START) {
+            if (!moveItemStackTo(stack, INV_START, INV_END, true)) return ItemStack.EMPTY;
+        } else if (RuneTypes.isFragment(stack)) {
+            if (!moveItemStackTo(stack, SLOT_FRAGMENT, SLOT_FRAGMENT + 1, false)) return ItemStack.EMPTY;
+        } else if (RuneTypes.isCombatEquipment(stack) && !this.slots.get(SLOT_EQUIPMENT).hasItem()) {
+            if (!moveItemStackTo(stack, SLOT_EQUIPMENT, SLOT_EQUIPMENT + 1, false)) return ItemStack.EMPTY;
+        } else if (index < HOTBAR_START) {
+            if (!moveItemStackTo(stack, HOTBAR_START, INV_END, false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, INV_START, HOTBAR_START, false)) {
+            return ItemStack.EMPTY;
+        }
+
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
+        slot.onTake(player, stack);
+        return original;
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        if (!player.level().isClientSide) {
-            for (int i = 0; i < inputs.getContainerSize(); i++) {
-                ItemStack stack = inputs.removeItemNoUpdate(i);
-                if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false);
-            }
-        }
+        // rend les objets poses (au sol si mort, deconnecte ou inventaire plein) : aucune perte, aucune copie
+        this.access.execute((level, pos) -> this.clearContainer(player, this.inputs));
     }
 }

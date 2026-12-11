@@ -1,8 +1,8 @@
 {
   "item.citizenrunes.rune_workbench": "Runic Workbench",
   "block.citizenrunes.rune_workbench": "Runic Workbench",
-  "item.citizenrunes.rune_book": "Rune Book",
-  "item.citizenrunes.rune_fragment": "Runic Fragment",
+  "item.citizenrunes.rune_book": "Rune Book: Flame",
+  "item.citizenrunes.rune_fragment": "Flame Rune Fragment",
   "message.citizenrunes.need_smith": "Only a smith can study this book.",
   "message.citizenrunes.already_known": "You already know this rune.",
   "message.citizenrunes.rune_learned": "You learned the rune: %s.",
@@ -21,5 +21,10 @@
   "message.citizenrunes.forge_missing_items": "Place a weapon or armor and a rune fragment.",
   "message.citizenrunes.forge_unknown_rune": "You must learn this rune first.",
   "message.citizenrunes.forge_already_inscribed": "This equipment already has this rune.",
-  "message.citizenrunes.forge_success": "Rune %s successfully inscribed!"
+  "message.citizenrunes.forge_success": "Rune %s successfully inscribed!",
+  "rune.citizenrunes.flamme": "Flame",
+  "rune.citizenrunes.givre": "Frost",
+  "rune.citizenrunes.foudre": "Lightning",
+  "message.citizenrunes.workbench_need_smith": "Only a smith can use the runic workbench.",
+  "message.citizenrunes.craft_need_smith": "Only a smith can craft runic items."
 }

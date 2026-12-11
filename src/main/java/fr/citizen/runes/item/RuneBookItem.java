@@ -1,6 +1,8 @@
 package fr.citizen.runes.item;
 
-import fr.citizen.runes.CitizenRunes;
+import fr.citizen.runes.core.ForgeronCheck;
+import fr.citizen.runes.core.RuneKnowledge;
+import fr.citizen.runes.core.RuneTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,18 +15,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
-/**
- * A rune book permanently teaches one rune to its reader.
- * Profession validation is optional-linked to CitizenMetiers.
- */
+/** Un livre de rune apprend definitivement une rune a un forgeron, puis est consomme. */
 public final class RuneBookItem extends Item {
     private final String defaultRuneId;
 
-    public RuneBookItem(Properties properties) { this(properties, "flamme"); }
+    public RuneBookItem(Properties properties) { this(properties, RuneTypes.FLAMME); }
 
     public RuneBookItem(Properties properties, String defaultRuneId) {
         super(properties.stacksTo(1));
         this.defaultRuneId = defaultRuneId;
+    }
+
+    public String runeOf(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            if (tag.contains("RuneId") && !tag.getString("RuneId").isBlank()) return tag.getString("RuneId");
+        }
+        return defaultRuneId;
     }
 
     @Override
@@ -33,48 +41,18 @@ public final class RuneBookItem extends Item {
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.pass(stack);
 
-        if (!isForgeron(serverPlayer)) {
+        if (!ForgeronCheck.isForgeron(serverPlayer)) {
             serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.need_smith"), true);
             return InteractionResultHolder.fail(stack);
         }
 
-        String runeId = getRuneId(stack);
-        if (runeId.isBlank()) runeId = defaultRuneId;
-        CompoundTag data = serverPlayer.getPersistentData();
-        CompoundTag known = data.getCompound(CitizenRunes.PLAYER_RUNES_TAG);
-        if (known.getBoolean(runeId)) {
+        String runeId = runeOf(stack);
+        if (!RuneKnowledge.learn(serverPlayer, runeId)) {
             serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.already_known"), true);
             return InteractionResultHolder.fail(stack);
         }
-        known.putBoolean(runeId, true);
-        data.put(CitizenRunes.PLAYER_RUNES_TAG, known);
-        serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.rune_learned", runeId), true);
+        serverPlayer.displayClientMessage(Component.translatable("message.citizenrunes.rune_learned", RuneTypes.name(runeId)), true);
         if (!serverPlayer.getAbilities().instabuild) stack.shrink(1);
         return InteractionResultHolder.success(stack);
-    }
-
-    private static String getRuneId(ItemStack stack) {
-        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
-        if (customData == null) return "";
-        CompoundTag tag = customData.copyTag();
-        return tag.contains("RuneId") ? tag.getString("RuneId") : "";
-    }
-
-    private static boolean isForgeron(ServerPlayer player) {
-        try {
-            Class<?> jobs = Class.forName("fr.citizen.metiers.Jobs");
-            Object result = jobs.getMethod("of", java.util.UUID.class).invoke(null, player.getUUID());
-            if (result == null) return false;
-            for (Object job : (java.util.Set<?>) result) {
-                if ("forgeron".equalsIgnoreCase(String.valueOf(job))) return true;
-            }
-            return false;
-        } catch (ClassNotFoundException absent) {
-            // Standalone development/testing: no profession provider is installed.
-            return true;
-        } catch (Throwable error) {
-            CitizenRunes.LOGGER.warn("Impossible de vérifier le métier du lecteur du livre runique", error);
-            return false;
-        }
     }
 }
