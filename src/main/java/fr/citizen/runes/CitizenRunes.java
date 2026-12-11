@@ -1,13 +1,17 @@
 package fr.citizen.runes;
 
+import com.mojang.logging.LogUtils;
 import fr.citizen.runes.registry.ModBlocks;
 import fr.citizen.runes.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
 
 @Mod(CitizenRunes.MOD_ID)
 public final class CitizenRunes {
     public static final String MOD_ID = "citizenrunes";
+    public static final String PLAYER_RUNES_TAG = "CitizenRunesKnown";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public CitizenRunes(IEventBus modEventBus) {
         ModBlocks.BLOCKS.register(modEventBus);
