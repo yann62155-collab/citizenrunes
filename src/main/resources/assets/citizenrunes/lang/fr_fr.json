@@ -13,5 +13,13 @@
   "tooltip.citizenrunes.inscribed": "Runes gravées :",
   "tooltip.citizenrunes.rune.flamme": "✦ Flamme — brûlure sur les coups et riposte de l'armure",
   "tooltip.citizenrunes.rune.givre": "✦ Givre — ralentissement sur les coups et riposte de l'armure",
-  "tooltip.citizenrunes.rune.foudre": "✦ Foudre — dégâts, révélation et riposte de l'armure"
+  "tooltip.citizenrunes.rune.foudre": "✦ Foudre — dégâts, révélation et riposte de l'armure",
+  "container.citizenrunes.rune_workbench": "Établi runique",
+  "gui.citizenrunes.forge": "GRAVER",
+  "gui.citizenrunes.equipment": "Équipement",
+  "gui.citizenrunes.fragment": "Éclat",
+  "message.citizenrunes.forge_missing_items": "Place une arme ou une armure et un éclat runique.",
+  "message.citizenrunes.forge_unknown_rune": "Tu dois d'abord apprendre cette rune.",
+  "message.citizenrunes.forge_already_inscribed": "Cet équipement possède déjà cette rune.",
+  "message.citizenrunes.forge_success": "Rune %s gravée avec succès !"
 }

@@ -13,5 +13,13 @@
   "tooltip.citizenrunes.inscribed": "Inscribed runes:",
   "tooltip.citizenrunes.rune.flamme": "✦ Flame — burning hits and armor retaliation",
   "tooltip.citizenrunes.rune.givre": "✦ Frost — slows targets on hit and retaliation",
-  "tooltip.citizenrunes.rune.foudre": "✦ Lightning — damage, reveal and armor retaliation"
+  "tooltip.citizenrunes.rune.foudre": "✦ Lightning — damage, reveal and armor retaliation",
+  "container.citizenrunes.rune_workbench": "Runic Workbench",
+  "gui.citizenrunes.forge": "INSCRIBE",
+  "gui.citizenrunes.equipment": "Equipment",
+  "gui.citizenrunes.fragment": "Fragment",
+  "message.citizenrunes.forge_missing_items": "Place a weapon or armor and a rune fragment.",
+  "message.citizenrunes.forge_unknown_rune": "You must learn this rune first.",
+  "message.citizenrunes.forge_already_inscribed": "This equipment already has this rune.",
+  "message.citizenrunes.forge_success": "Rune %s successfully inscribed!"
 }

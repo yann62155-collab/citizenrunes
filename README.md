@@ -9,7 +9,9 @@ Mod de runes et de forge magique pour le serveur **Citizen**.
 - Mod ID : `citizenrunes`
 
 ## Fonctionnalités présentes
-- Établi runique enregistrable et fabricable.
+- Établi runique enregistrable, fabricable et ouvrant une interface dédiée.
+- Interface de forge avec emplacements d'équipement et d'éclat, bouton de gravure et retour des objets non consommés à la fermeture.
+- Gravure validée côté serveur : métier Forgeron, connaissance de la rune, type d'équipement et présence de l'éclat vérifiés.
 - Trois runes : Flamme, Givre et Foudre.
 - Livres consommables pour apprendre chaque rune ; connaissances sauvegardées par joueur.
 - Vérification du métier Forgeron via l'intégration CitizenMetiers (mode autonome si absent).
@@ -22,7 +24,7 @@ Mod de runes et de forge magique pour le serveur **Citizen**.
 - Infobulle listant précisément les runes gravées sur chaque objet.
 
 ## À développer
-- Interface complète de l'établi runique avec emplacements, aperçu et validation côté serveur.
+- Aperçu visuel dynamique de l'équipement dans l'interface et aperçu détaillé de la rune sélectionnée.
 - Rendu visuel distinctif des runes sur les objets.
 - Progression de forge et équilibrage des effets.
 
