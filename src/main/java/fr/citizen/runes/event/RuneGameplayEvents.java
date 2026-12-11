@@ -56,12 +56,16 @@ public final class RuneGameplayEvents {
     public static void onRunicWeaponHit(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         ItemStack weapon = player.getMainHandItem();
+
+        // Independent checks intentionally allow several different runes on one weapon.
         if (RunicEquipment.hasRune(weapon, "flamme")) {
             event.setAmount(event.getAmount() + 1.0F);
             event.getEntity().igniteForSeconds(4.0F);
-        } else if (RunicEquipment.hasRune(weapon, "givre")) {
+        }
+        if (RunicEquipment.hasRune(weapon, "givre")) {
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-        } else if (RunicEquipment.hasRune(weapon, "foudre")) {
+        }
+        if (RunicEquipment.hasRune(weapon, "foudre")) {
             event.setAmount(event.getAmount() + 2.0F);
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
         }
