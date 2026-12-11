@@ -1,8 +1,8 @@
 {
   "item.citizenrunes.rune_workbench": "Établi runique",
   "block.citizenrunes.rune_workbench": "Établi runique",
-  "item.citizenrunes.rune_book": "Livre de rune",
-  "item.citizenrunes.rune_fragment": "Éclat runique",
+  "item.citizenrunes.rune_book": "Livre de rune : Flamme",
+  "item.citizenrunes.rune_fragment": "Éclat runique de Flamme",
   "message.citizenrunes.need_smith": "Seul un forgeron peut étudier ce livre.",
   "message.citizenrunes.already_known": "Tu connais déjà cette rune.",
   "message.citizenrunes.rune_learned": "Tu as appris la rune : %s.",
@@ -21,5 +21,10 @@
   "message.citizenrunes.forge_missing_items": "Place une arme ou une armure et un éclat runique.",
   "message.citizenrunes.forge_unknown_rune": "Tu dois d'abord apprendre cette rune.",
   "message.citizenrunes.forge_already_inscribed": "Cet équipement possède déjà cette rune.",
-  "message.citizenrunes.forge_success": "Rune %s gravée avec succès !"
+  "message.citizenrunes.forge_success": "Rune %s gravée avec succès !",
+  "rune.citizenrunes.flamme": "Flamme",
+  "rune.citizenrunes.givre": "Givre",
+  "rune.citizenrunes.foudre": "Foudre",
+  "message.citizenrunes.workbench_need_smith": "Seul un forgeron peut utiliser l'établi runique.",
+  "message.citizenrunes.craft_need_smith": "Seul un forgeron peut fabriquer les objets runiques."
 }
