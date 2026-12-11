@@ -15,7 +15,8 @@ Mod de runes et de forge magique pour le serveur **Citizen**.
 - Vérification du métier Forgeron via l'intégration CitizenMetiers (mode autonome si absent).
 - Éclats runiques applicables avec l'éclat en main principale et l'équipement en main secondaire.
 - Données runiques persistantes sur chaque objet.
-- Effets en combat : dégâts supplémentaires et brûlure (Flamme), ralentissement (Givre), dégâts supplémentaires et révélation (Foudre).
+- Armes : Flamme ajoute des dégâts et brûle, Givre ralentit, Foudre ajoute des dégâts et révèle la cible.
+- Armures : les runes gravées ripostent contre l'attaquant (brûlure, ralentissement ou révélation).
 - Plusieurs runes différentes peuvent cohabiter sur un même équipement.
 - Équipement runique signalé par l'effet visuel d'enchantement vanilla.
 - Infobulle listant précisément les runes gravées sur chaque objet.

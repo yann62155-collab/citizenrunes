@@ -11,7 +11,7 @@
   "item.citizenrunes.rune_book_foudre": "Livre de rune : Foudre",
   "item.citizenrunes.rune_fragment_foudre": "Éclat runique de Foudre",
   "tooltip.citizenrunes.inscribed": "Runes gravées :",
-  "tooltip.citizenrunes.rune.flamme": "✦ Flamme — brûlure et dégâts supplémentaires",
-  "tooltip.citizenrunes.rune.givre": "✦ Givre — ralentissement de la cible",
-  "tooltip.citizenrunes.rune.foudre": "✦ Foudre — dégâts et révélation de la cible"
+  "tooltip.citizenrunes.rune.flamme": "✦ Flamme — brûlure sur les coups et riposte de l'armure",
+  "tooltip.citizenrunes.rune.givre": "✦ Givre — ralentissement sur les coups et riposte de l'armure",
+  "tooltip.citizenrunes.rune.foudre": "✦ Foudre — dégâts, révélation et riposte de l'armure"
 }
