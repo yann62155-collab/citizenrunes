@@ -21,5 +21,11 @@ public final class ModItems {
     public static final DeferredItem<Item> RUNE_FRAGMENT =
             ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> RUNE_BOOK_GIVRE =
+            ITEMS.register("rune_book_givre", () -> new RuneBookItem(new Item.Properties(), "givre"));
+
+    public static final DeferredItem<Item> RUNE_FRAGMENT_GIVRE =
+            ITEMS.register("rune_fragment_givre", () -> new Item(new Item.Properties()));
+
     private ModItems() {}
 }
