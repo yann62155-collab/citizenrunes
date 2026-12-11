@@ -3,6 +3,7 @@ package fr.citizen.runes.event;
 import fr.citizen.runes.CitizenRunes;
 import fr.citizen.runes.item.RunicEquipment;
 import fr.citizen.runes.registry.ModItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,8 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** Server-side rune application and combat effects. */
+/** Server-side rune application/combat effects and client-visible rune descriptions. */
 public final class RuneGameplayEvents {
     private RuneGameplayEvents() {}
 
@@ -69,5 +71,21 @@ public final class RuneGameplayEvents {
             event.setAmount(event.getAmount() + 2.0F);
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
         }
+    }
+
+    /** Adds a readable list of engraved runes to the item's normal tooltip. */
+    @SubscribeEvent
+    public static void onRunicEquipmentTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        boolean hasFlamme = RunicEquipment.hasRune(stack, "flamme");
+        boolean hasGivre = RunicEquipment.hasRune(stack, "givre");
+        boolean hasFoudre = RunicEquipment.hasRune(stack, "foudre");
+        if (!hasFlamme && !hasGivre && !hasFoudre) return;
+
+        event.getToolTip().add(Component.translatable("tooltip.citizenrunes.inscribed")
+                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+        if (hasFlamme) event.getToolTip().add(Component.translatable("tooltip.citizenrunes.rune.flamme").withStyle(ChatFormatting.GOLD));
+        if (hasGivre) event.getToolTip().add(Component.translatable("tooltip.citizenrunes.rune.givre").withStyle(ChatFormatting.AQUA));
+        if (hasFoudre) event.getToolTip().add(Component.translatable("tooltip.citizenrunes.rune.foudre").withStyle(ChatFormatting.YELLOW));
     }
 }
