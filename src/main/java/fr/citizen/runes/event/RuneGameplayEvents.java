@@ -6,7 +6,8 @@ import fr.citizen.runes.registry.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -20,7 +21,10 @@ public final class RuneGameplayEvents {
     public static void onRuneFragmentUse(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack held = event.getItemStack();
-        if (!held.is(ModItems.RUNE_FRAGMENT.get())) return;
+        String runeId;
+        if (held.is(ModItems.RUNE_FRAGMENT.get())) runeId = "flamme";
+        else if (held.is(ModItems.RUNE_FRAGMENT_GIVRE.get())) runeId = "givre";
+        else return;
 
         ItemStack equipment = player.getOffhandItem();
         if (equipment.isEmpty() || !equipment.isDamageableItem()) {
@@ -30,20 +34,20 @@ public final class RuneGameplayEvents {
         }
 
         CompoundTag known = player.getPersistentData().getCompound(CitizenRunes.PLAYER_RUNES_TAG);
-        if (!known.getBoolean("flamme")) {
-            player.displayClientMessage(Component.literal("Tu dois d'abord apprendre la rune Flamme."), true);
+        if (!known.getBoolean(runeId)) {
+            player.displayClientMessage(Component.literal("Tu dois d'abord apprendre cette rune dans son livre."), true);
             event.setCanceled(true);
             return;
         }
 
-        if (!RunicEquipment.applyRune(equipment, "flamme")) {
+        if (!RunicEquipment.applyRune(equipment, runeId)) {
             player.displayClientMessage(Component.literal("Cet équipement porte déjà cette rune."), true);
             event.setCanceled(true);
             return;
         }
 
         if (!player.getAbilities().instabuild) held.shrink(1);
-        player.displayClientMessage(Component.literal("Rune Flamme appliquée à ton équipement !"), true);
+        player.displayClientMessage(Component.literal("Rune " + runeId + " appliquée à ton équipement !"), true);
         event.setCanceled(true);
     }
 
@@ -51,9 +55,11 @@ public final class RuneGameplayEvents {
     public static void onRunicWeaponHit(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         ItemStack weapon = player.getMainHandItem();
-        if (!RunicEquipment.hasRune(weapon, "flamme")) return;
-
-        event.setAmount(event.getAmount() + 1.0F);
-        event.getEntity().igniteForSeconds(4.0F);
+        if (RunicEquipment.hasRune(weapon, "flamme")) {
+            event.setAmount(event.getAmount() + 1.0F);
+            event.getEntity().igniteForSeconds(4.0F);
+        } else if (RunicEquipment.hasRune(weapon, "givre")) {
+            event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+        }
     }
 }
