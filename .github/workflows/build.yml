@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 concurrency:
-  group: citiz enrun es-${{ github.workflow }}-${{ github.ref }}
+  group: citizenrunes-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
