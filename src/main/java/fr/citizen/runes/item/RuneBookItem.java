@@ -18,7 +18,14 @@ import net.minecraft.world.level.Level;
  * Profession validation is optional-linked to CitizenMetiers.
  */
 public final class RuneBookItem extends Item {
-    public RuneBookItem(Properties properties) { super(properties.stacksTo(1)); }
+    private final String defaultRuneId;
+
+    public RuneBookItem(Properties properties) { this(properties, "flamme"); }
+
+    public RuneBookItem(Properties properties, String defaultRuneId) {
+        super(properties.stacksTo(1));
+        this.defaultRuneId = defaultRuneId;
+    }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -32,7 +39,7 @@ public final class RuneBookItem extends Item {
         }
 
         String runeId = getRuneId(stack);
-        if (runeId.isBlank()) runeId = "flamme";
+        if (runeId.isBlank()) runeId = defaultRuneId;
         CompoundTag data = serverPlayer.getPersistentData();
         CompoundTag known = data.getCompound(CitizenRunes.PLAYER_RUNES_TAG);
         if (known.getBoolean(runeId)) {
@@ -48,9 +55,9 @@ public final class RuneBookItem extends Item {
 
     private static String getRuneId(ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
-        if (customData == null) return "flamme";
+        if (customData == null) return "";
         CompoundTag tag = customData.copyTag();
-        return tag.contains("RuneId") ? tag.getString("RuneId") : "flamme";
+        return tag.contains("RuneId") ? tag.getString("RuneId") : "";
     }
 
     private static boolean isForgeron(ServerPlayer player) {
