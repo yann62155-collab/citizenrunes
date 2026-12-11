@@ -9,16 +9,24 @@ Mod de runes et de forge magique pour le serveur Minecraft **Citizen**.
 - Java 21
 - Mod ID : `citizenrunes`
 
-## Concept
+## Fonctionnalités présentes
 
-CitizenRunes introduit un système de gravure runique réservé à la profession de forgeron :
+- Établi runique enregistrable et fabricable.
+- Trois runes : Flamme, Givre et Foudre.
+- Livres consommables pour apprendre chaque rune ; les connaissances sont sauvegardées par joueur.
+- Vérification du métier Forgeron via l'intégration CitizenMetiers (avec mode autonome si ce mod est absent).
+- Éclats runiques applicables en tenant l'éclat en main principale et l'équipement en main secondaire.
+- Données runiques persistantes sur chaque objet.
+- Effets en combat : dégâts supplémentaires et brûlure pour Flamme, ralentissement pour Givre, dégâts supplémentaires et révélation (glowing) pour Foudre.
+- Plusieurs runes différentes peuvent cohabiter sur un même équipement.
+- Équipement runique signalé par l'effet visuel d'enchantement vanilla.
 
-- Un établi runique permet d'appliquer des runes aux armures, armes, pioches, pelles, houes et arcs.
-- Les runes apparaissent visuellement sur les objets enchantés.
-- Les recettes et pouvoirs des runes sont découverts dans des livres.
-- Un forgeron doit lire un livre de rune trouvé en jeu pour débloquer sa capacité de fabrication.
-- Les connaissances débloquées sont conservées par joueur.
+## À développer
 
-## État du développement
+- Interface complète de l'établi runique avec emplacements, aperçu et validation côté serveur.
+- Rendu visuel distinctif des runes sur les objets.
+- Progression de forge et équilibrage des effets.
 
-Cette branche contient la base technique du mod. Les effets des runes, l'interface de l'établi, la progression de lecture et les rendus visuels seront ajoutés par étapes et validés avec un build NeoForge.
+## Build
+
+Le workflow GitHub Actions compile le mod avec Java 21 et publie l'archive JAR en artefact.

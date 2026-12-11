@@ -18,6 +18,10 @@ public final class RunicEquipment {
         return root.contains(RUNES_TAG) && root.getCompound(RUNES_TAG).getBoolean(runeId);
     }
 
+    /**
+     * Adds a rune to an item and enables the vanilla enchantment glint so that
+     * runic equipment can be distinguished in inventories without a resource pack.
+     */
     public static boolean applyRune(ItemStack stack, String runeId) {
         if (stack.isEmpty() || hasRune(stack, runeId)) return false;
         CustomData existing = stack.get(DataComponents.CUSTOM_DATA);
@@ -26,6 +30,7 @@ public final class RunicEquipment {
         runes.putBoolean(runeId, true);
         root.put(RUNES_TAG, runes);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return true;
     }
 }
