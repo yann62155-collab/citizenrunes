@@ -2,5 +2,8 @@
   "item.citizenrunes.rune_workbench": "Établi runique",
   "block.citizenrunes.rune_workbench": "Établi runique",
   "item.citizenrunes.rune_book": "Livre de rune",
-  "item.citizenrunes.rune_fragment": "Éclat runique"
+  "item.citizenrunes.rune_fragment": "Éclat runique",
+  "message.citizenrunes.need_smith": "Seul un forgeron peut étudier ce livre.",
+  "message.citizenrunes.already_known": "Tu connais déjà cette rune.",
+  "message.citizenrunes.rune_learned": "Tu as appris la rune : %s."
 }
