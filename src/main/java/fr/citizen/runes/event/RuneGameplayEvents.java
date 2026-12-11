@@ -31,6 +31,11 @@ public final class RuneGameplayEvents {
     public static void onRuneFragmentUse(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack held = event.getItemStack();
+        if (!isForgeron(player)) {
+            player.displayClientMessage(Component.translatable("message.citizenrunes.need_smith"), true);
+            event.setCanceled(true);
+            return;
+        }
         String runeId;
         if (held.is(ModItems.RUNE_FRAGMENT.get())) runeId = "flamme";
         else if (held.is(ModItems.RUNE_FRAGMENT_GIVRE.get())) runeId = "givre";
@@ -60,6 +65,25 @@ public final class RuneGameplayEvents {
         if (!player.getAbilities().instabuild) held.shrink(1);
         player.displayClientMessage(Component.literal("Rune " + runeId + " appliquée à ton équipement !"), true);
         event.setCanceled(true);
+    }
+
+    /**
+     * CitizenMetiers profession bridge. If CitizenMetiers is installed but its
+     * API cannot be read, engraving is denied rather than bypassing the job gate.
+     */
+    private static boolean isForgeron(ServerPlayer player) {
+        try {
+            Class<?> jobs = Class.forName("fr.citizen.metiers.Jobs");
+            Object result = jobs.getMethod("of", java.util.UUID.class).invoke(null, player.getUUID());
+            if (!(result instanceof java.util.Set<?> jobSet)) return false;
+            return jobSet.stream().anyMatch(job -> "forgeron".equalsIgnoreCase(String.valueOf(job)));
+        } catch (ClassNotFoundException absent) {
+            // Keep the mod usable in standalone test environments without CitizenMetiers.
+            return true;
+        } catch (Throwable error) {
+            CitizenRunes.LOGGER.warn("Impossible de vérifier le métier du graveur runique", error);
+            return false;
+        }
     }
 
     /**
