@@ -1,6 +1,7 @@
 package fr.citizen.runes.registry;
 
 import fr.citizen.runes.CitizenRunes;
+import fr.citizen.runes.item.RuneBookItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -15,7 +16,7 @@ public final class ModItems {
                     () -> new BlockItem(ModBlocks.RUNE_WORKBENCH.get(), new Item.Properties()));
 
     public static final DeferredItem<Item> RUNE_BOOK =
-            ITEMS.register("rune_book", () -> new Item(new Item.Properties().stacksTo(1)));
+            ITEMS.register("rune_book", () -> new RuneBookItem(new Item.Properties()));
 
     public static final DeferredItem<Item> RUNE_FRAGMENT =
             ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
