@@ -1,7 +1,9 @@
 package fr.citizen.runes.item;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
 /** Shared persistent rune data stored directly on equipment stacks. */
 public final class RunicEquipment {
@@ -10,16 +12,20 @@ public final class RunicEquipment {
     private RunicEquipment() {}
 
     public static boolean hasRune(ItemStack stack, String runeId) {
-        CompoundTag tag = stack.getTag();
-        return tag != null && tag.contains(RUNES_TAG) && tag.getCompound(RUNES_TAG).getBoolean(runeId);
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return false;
+        CompoundTag root = customData.copyTag();
+        return root.contains(RUNES_TAG) && root.getCompound(RUNES_TAG).getBoolean(runeId);
     }
 
     public static boolean applyRune(ItemStack stack, String runeId) {
         if (stack.isEmpty() || hasRune(stack, runeId)) return false;
-        CompoundTag root = stack.getOrCreateTag();
+        CustomData existing = stack.get(DataComponents.CUSTOM_DATA);
+        CompoundTag root = existing == null ? new CompoundTag() : existing.copyTag();
         CompoundTag runes = root.getCompound(RUNES_TAG);
         runes.putBoolean(runeId, true);
         root.put(RUNES_TAG, runes);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
         return true;
     }
 }
