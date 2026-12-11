@@ -1,0 +1,24 @@
+package fr.citizen.runes.registry;
+
+import fr.citizen.runes.CitizenRunes;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(CitizenRunes.MOD_ID);
+
+    public static final DeferredItem<BlockItem> RUNE_WORKBENCH =
+            ITEMS.register("rune_workbench",
+                    () -> new BlockItem(ModBlocks.RUNE_WORKBENCH.get(), new Item.Properties()));
+
+    public static final DeferredItem<Item> RUNE_BOOK =
+            ITEMS.register("rune_book", () -> new Item(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> RUNE_FRAGMENT =
+            ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
+
+    private ModItems() {}
+}
