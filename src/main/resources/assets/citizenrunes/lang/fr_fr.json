@@ -9,5 +9,9 @@
   "item.citizenrunes.rune_book_givre": "Livre de rune : Givre",
   "item.citizenrunes.rune_fragment_givre": "Éclat runique de Givre",
   "item.citizenrunes.rune_book_foudre": "Livre de rune : Foudre",
-  "item.citizenrunes.rune_fragment_foudre": "Éclat runique de Foudre"
+  "item.citizenrunes.rune_fragment_foudre": "Éclat runique de Foudre",
+  "tooltip.citizenrunes.inscribed": "Runes gravées :",
+  "tooltip.citizenrunes.rune.flamme": "✦ Flamme — brûlure et dégâts supplémentaires",
+  "tooltip.citizenrunes.rune.givre": "✦ Givre — ralentissement de la cible",
+  "tooltip.citizenrunes.rune.foudre": "✦ Foudre — dégâts et révélation de la cible"
 }

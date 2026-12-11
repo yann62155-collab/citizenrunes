@@ -2,5 +2,16 @@
   "item.citizenrunes.rune_workbench": "Runic Workbench",
   "block.citizenrunes.rune_workbench": "Runic Workbench",
   "item.citizenrunes.rune_book": "Rune Book",
-  "item.citizenrunes.rune_fragment": "Runic Fragment"
+  "item.citizenrunes.rune_fragment": "Runic Fragment",
+  "message.citizenrunes.need_smith": "Only a smith can study this book.",
+  "message.citizenrunes.already_known": "You already know this rune.",
+  "message.citizenrunes.rune_learned": "You learned the rune: %s.",
+  "item.citizenrunes.rune_book_givre": "Rune Book: Frost",
+  "item.citizenrunes.rune_fragment_givre": "Frost Rune Fragment",
+  "item.citizenrunes.rune_book_foudre": "Rune Book: Lightning",
+  "item.citizenrunes.rune_fragment_foudre": "Lightning Rune Fragment",
+  "tooltip.citizenrunes.inscribed": "Inscribed runes:",
+  "tooltip.citizenrunes.rune.flamme": "✦ Flame — burning and bonus damage",
+  "tooltip.citizenrunes.rune.givre": "✦ Frost — slows the target",
+  "tooltip.citizenrunes.rune.foudre": "✦ Lightning — damage and reveals the target"
 }
