@@ -45,8 +45,18 @@ public final class RuneGameTests {
     private RuneGameTests() {}
 
     private static ServerPlayer smith(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = survival(helper);
         SMITHS.add(player.getUUID());
+        return player;
+    }
+
+    /** Joueur de test en survie, place a cote de l'etabli (le joueur fictif est cree en creatif). */
+    @SuppressWarnings("removal")
+    private static ServerPlayer survival(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        BlockPos at = helper.absolutePos(BENCH.east());
+        player.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         return player;
     }
 
@@ -136,7 +146,7 @@ public final class RuneGameTests {
     // ---------- 4. CitizenMetiers : forgeron uniquement ----------
     @GameTest(template = "empty")
     public static void nonSmithCannotEngraveOrLearn(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel(); // pas forgeron
+        ServerPlayer player = survival(helper); // pas forgeron
         RuneKnowledge.learn(player, RuneTypes.FLAMME);
         RuneWorkbenchMenu menu = openBench(helper, player);
         menu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
@@ -144,7 +154,7 @@ public final class RuneGameTests {
         helper.assertTrue(menu.engrave(player) == RuneWorkbenchMenu.Result.NOT_SMITH, "Un non-forgeron ne grave pas");
         helper.assertTrue(menu.getSlot(1).getItem().getCount() == 1, "Eclat intact");
 
-        ServerPlayer reader = helper.makeMockServerPlayerInLevel();
+        ServerPlayer reader = survival(helper);
         ItemStack book = new ItemStack(ModItems.RUNE_BOOK_GIVRE.get());
         reader.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, book);
         book.getItem().use(helper.getLevel(), reader, net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -182,13 +192,13 @@ public final class RuneGameTests {
         CompoundTag saved = new CompoundTag();
         original.saveWithoutId(saved);
         saved.remove("UUID"); // garde l'identite du joueur de test deja dans le monde
-        ServerPlayer reloaded = helper.makeMockServerPlayerInLevel();
+        ServerPlayer reloaded = survival(helper);
         reloaded.load(saved);
         helper.assertTrue(RuneKnowledge.known(reloaded).containsAll(List.of(RuneTypes.FLAMME, RuneTypes.FOUDRE)),
                 "Runes conservees apres reconnexion");
 
         // mort puis reapparition
-        ServerPlayer respawned = helper.makeMockServerPlayerInLevel();
+        ServerPlayer respawned = survival(helper);
         respawned.restoreFrom(original, false);
         NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(respawned, original, true));
         helper.assertTrue(RuneKnowledge.knows(respawned, RuneTypes.FOUDRE), "Runes conservees apres la mort");
