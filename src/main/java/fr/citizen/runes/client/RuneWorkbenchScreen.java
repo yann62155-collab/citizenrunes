@@ -45,7 +45,7 @@ public final class RuneWorkbenchScreen extends AbstractContainerScreen<RuneWorkb
         graphics.drawString(font, title, titleLabelX, titleLabelY, 0xFFF0E5C8, false);
         graphics.drawString(font, Component.translatable("gui.citizenrunes.equipment"), 40, 20, 0xFFE7D8B8, false);
         graphics.drawString(font, Component.translatable("gui.citizenrunes.fragment"), 76, 20, 0xFFE7D8B8, false);
-        graphics.drawString(font, inventory.getDisplayName(), inventoryLabelX, inventoryLabelY, 0xFFE7D8B8, false);
+        graphics.drawString(font, playerInventory.getDisplayName(), inventoryLabelX, inventoryLabelY, 0xFFE7D8B8, false);
     }
 
     @Override
