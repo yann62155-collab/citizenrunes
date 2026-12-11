@@ -11,7 +11,7 @@
   "item.citizenrunes.rune_book_foudre": "Rune Book: Lightning",
   "item.citizenrunes.rune_fragment_foudre": "Lightning Rune Fragment",
   "tooltip.citizenrunes.inscribed": "Inscribed runes:",
-  "tooltip.citizenrunes.rune.flamme": "✦ Flame — burning and bonus damage",
-  "tooltip.citizenrunes.rune.givre": "✦ Frost — slows the target",
-  "tooltip.citizenrunes.rune.foudre": "✦ Lightning — damage and reveals the target"
+  "tooltip.citizenrunes.rune.flamme": "✦ Flame — burning hits and armor retaliation",
+  "tooltip.citizenrunes.rune.givre": "✦ Frost — slows targets on hit and retaliation",
+  "tooltip.citizenrunes.rune.foudre": "✦ Lightning — damage, reveal and armor retaliation"
 }

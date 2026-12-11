@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -56,24 +57,38 @@ public final class RuneGameplayEvents {
 
     @SubscribeEvent
     public static void onRunicWeaponHit(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        ItemStack weapon = player.getMainHandItem();
+        if (event.getSource().getEntity() instanceof ServerPlayer player) {
+            ItemStack weapon = player.getMainHandItem();
+            if (RunicEquipment.hasRune(weapon, "flamme")) {
+                event.setAmount(event.getAmount() + 1.0F);
+                event.getEntity().igniteForSeconds(4.0F);
+            }
+            if (RunicEquipment.hasRune(weapon, "givre")) {
+                event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            }
+            if (RunicEquipment.hasRune(weapon, "foudre")) {
+                event.setAmount(event.getAmount() + 2.0F);
+                event.getEntity().addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
+            }
+        }
 
-        // Independent checks intentionally allow several different runes on one weapon.
-        if (RunicEquipment.hasRune(weapon, "flamme")) {
-            event.setAmount(event.getAmount() + 1.0F);
-            event.getEntity().igniteForSeconds(4.0F);
-        }
-        if (RunicEquipment.hasRune(weapon, "givre")) {
-            event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-        }
-        if (RunicEquipment.hasRune(weapon, "foudre")) {
-            event.setAmount(event.getAmount() + 2.0F);
-            event.getEntity().addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
+        // Defensive runes on worn armor retaliate against the living attacker.
+        if (event.getEntity() instanceof ServerPlayer defender
+                && event.getSource().getEntity() instanceof LivingEntity attacker) {
+            boolean flamme = false;
+            boolean givre = false;
+            boolean foudre = false;
+            for (ItemStack armorPiece : defender.getArmorSlots()) {
+                flamme |= RunicEquipment.hasRune(armorPiece, "flamme");
+                givre |= RunicEquipment.hasRune(armorPiece, "givre");
+                foudre |= RunicEquipment.hasRune(armorPiece, "foudre");
+            }
+            if (flamme) attacker.igniteForSeconds(3.0F);
+            if (givre) attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0));
+            if (foudre) attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0));
         }
     }
 
-    /** Adds a readable list of engraved runes to the item's normal tooltip. */
     @SubscribeEvent
     public static void onRunicEquipmentTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -81,7 +96,6 @@ public final class RuneGameplayEvents {
         boolean hasGivre = RunicEquipment.hasRune(stack, "givre");
         boolean hasFoudre = RunicEquipment.hasRune(stack, "foudre");
         if (!hasFlamme && !hasGivre && !hasFoudre) return;
-
         event.getToolTip().add(Component.translatable("tooltip.citizenrunes.inscribed")
                 .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
         if (hasFlamme) event.getToolTip().add(Component.translatable("tooltip.citizenrunes.rune.flamme").withStyle(ChatFormatting.GOLD));
