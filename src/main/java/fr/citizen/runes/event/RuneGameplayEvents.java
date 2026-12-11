@@ -11,6 +11,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.MaceItem;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -31,7 +38,7 @@ public final class RuneGameplayEvents {
         else return;
 
         ItemStack equipment = player.getOffhandItem();
-        if (equipment.isEmpty() || !equipment.isDamageableItem()) {
+        if (!isRuneCompatibleEquipment(equipment)) {
             player.displayClientMessage(Component.literal("Place une arme ou une armure dans ta main secondaire."), true);
             event.setCanceled(true);
             return;
@@ -53,6 +60,21 @@ public final class RuneGameplayEvents {
         if (!player.getAbilities().instabuild) held.shrink(1);
         player.displayClientMessage(Component.literal("Rune " + runeId + " appliquée à ton équipement !"), true);
         event.setCanceled(true);
+    }
+
+    /**
+     * Runes are intended for combat equipment only. This prevents fragments
+     * from being wasted on pickaxes, tools, shields, or arbitrary damageable items.
+     */
+    private static boolean isRuneCompatibleEquipment(ItemStack stack) {
+        if (stack.isEmpty() || !stack.isDamageableItem()) return false;
+        return stack.getItem() instanceof ArmorItem
+                || stack.getItem() instanceof SwordItem
+                || stack.getItem() instanceof AxeItem
+                || stack.getItem() instanceof TridentItem
+                || stack.getItem() instanceof BowItem
+                || stack.getItem() instanceof CrossbowItem
+                || stack.getItem() instanceof MaceItem;
     }
 
     @SubscribeEvent
