@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GAG",
+    "SIS",
+    "III"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "S": { "item": "minecraft:smithing_table" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "citizenrunes:rune_workbench",
+    "count": 1
+  }
+}

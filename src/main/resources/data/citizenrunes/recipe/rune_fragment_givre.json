@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" A ", "AEA", " A "],
+  "key": {
+    "A": { "item": "minecraft:prismarine_crystals" },
+    "E": { "item": "minecraft:snowball" }
+  },
+  "result": { "id": "citizenrunes:rune_fragment_givre", "count": 2 }
+}
