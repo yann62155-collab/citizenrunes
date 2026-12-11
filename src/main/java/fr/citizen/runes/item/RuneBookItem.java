@@ -1,19 +1,21 @@
 package fr.citizen.runes.item;
 
 import fr.citizen.runes.CitizenRunes;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.nbt.CompoundTag;
 
 /**
  * A rune book permanently teaches one rune to its reader.
- * Profession validation is optional-linked to CitizenMetiers to keep this mod loadable on its own.
+ * Profession validation is optional-linked to CitizenMetiers.
  */
 public final class RuneBookItem extends Item {
     public RuneBookItem(Properties properties) { super(properties.stacksTo(1)); }
@@ -45,8 +47,10 @@ public final class RuneBookItem extends Item {
     }
 
     private static String getRuneId(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag != null && tag.contains("RuneId") ? tag.getString("RuneId") : "flamme";
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return "flamme";
+        CompoundTag tag = customData.copyTag();
+        return tag.contains("RuneId") ? tag.getString("RuneId") : "flamme";
     }
 
     private static boolean isForgeron(ServerPlayer player) {
