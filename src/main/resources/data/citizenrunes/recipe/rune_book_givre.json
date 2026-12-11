@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" A ", "ABA", " A "],
+  "key": {
+    "A": { "item": "minecraft:prismarine_crystals" },
+    "B": { "item": "minecraft:book" }
+  },
+  "result": { "id": "citizenrunes:rune_book_givre", "count": 1 }
+}
