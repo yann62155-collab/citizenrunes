@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "AEA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "E": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "citizenrunes:rune_fragment_infernale",
+    "count": 1
+  }
+}
