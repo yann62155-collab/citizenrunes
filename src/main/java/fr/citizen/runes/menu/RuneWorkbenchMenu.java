@@ -22,7 +22,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Etabli runique : case equipement (arme/armure) + case eclat, bouton GRAVER.
+ * Etabli runique : case equipement (arme/armure/outil) + case eclat, bouton GRAVER.
  * Tout se decide cote serveur ; les objets poses sont rendus a la fermeture (ou au sol si l'inventaire est plein,
  * si le joueur est mort ou deconnecte), comme l'etabli vanilla.
  */
@@ -51,7 +51,7 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
         this.blockPos = pos;
 
         this.addSlot(new Slot(inputs, SLOT_EQUIPMENT, 44, 35) {
-            @Override public boolean mayPlace(ItemStack stack) { return RuneTypes.isCombatEquipment(stack); }
+            @Override public boolean mayPlace(ItemStack stack) { return RuneTypes.isEquipment(stack); }
             @Override public int getMaxStackSize() { return 1; }
         });
         this.addSlot(new Slot(inputs, SLOT_FRAGMENT, 80, 35) {
@@ -78,13 +78,14 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /** Resultat d'une tentative de gravure (utilise aussi par les GameTests). */
-    public enum Result { SUCCESS, NOT_SMITH, MISSING_ITEMS, UNKNOWN_RUNE, ALREADY_INSCRIBED }
+    public enum Result { SUCCESS, NOT_SMITH, MISSING_ITEMS, WRONG_EQUIPMENT, UNKNOWN_RUNE, ALREADY_INSCRIBED }
 
     public Result engrave(ServerPlayer player) {
         Result result = tryEngrave(player);
         switch (result) {
             case NOT_SMITH -> player.displayClientMessage(Component.translatable("message.citizenrunes.workbench_need_smith"), true);
             case MISSING_ITEMS -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_missing_items"), true);
+            case WRONG_EQUIPMENT -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_wrong_equipment"), true);
             case UNKNOWN_RUNE -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_unknown_rune"), true);
             case ALREADY_INSCRIBED -> player.displayClientMessage(Component.translatable("message.citizenrunes.forge_already_inscribed"), true);
             case SUCCESS -> { }
@@ -97,7 +98,8 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
         ItemStack equipment = inputs.getItem(SLOT_EQUIPMENT);
         ItemStack fragment = inputs.getItem(SLOT_FRAGMENT);
         String rune = RuneTypes.fromFragment(fragment);
-        if (!RuneTypes.isCombatEquipment(equipment) || equipment.getCount() != 1 || rune == null) return Result.MISSING_ITEMS;
+        if (!RuneTypes.isEquipment(equipment) || equipment.getCount() != 1 || rune == null) return Result.MISSING_ITEMS;
+        if (!RuneTypes.canEngrave(rune, equipment)) return Result.WRONG_EQUIPMENT;
         if (!RuneKnowledge.knows(player, rune)) return Result.UNKNOWN_RUNE;
         if (!RunicEquipment.applyRune(equipment, rune)) return Result.ALREADY_INSCRIBED;
 
@@ -127,7 +129,7 @@ public final class RuneWorkbenchMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, INV_START, INV_END, true)) return ItemStack.EMPTY;
         } else if (RuneTypes.isFragment(stack)) {
             if (!moveItemStackTo(stack, SLOT_FRAGMENT, SLOT_FRAGMENT + 1, false)) return ItemStack.EMPTY;
-        } else if (RuneTypes.isCombatEquipment(stack) && !this.slots.get(SLOT_EQUIPMENT).hasItem()) {
+        } else if (RuneTypes.isEquipment(stack) && !this.slots.get(SLOT_EQUIPMENT).hasItem()) {
             if (!moveItemStackTo(stack, SLOT_EQUIPMENT, SLOT_EQUIPMENT + 1, false)) return ItemStack.EMPTY;
         } else if (index < HOTBAR_START) {
             if (!moveItemStackTo(stack, HOTBAR_START, INV_END, false)) return ItemStack.EMPTY;

@@ -86,7 +86,9 @@ public final class RuneGameTests {
         helper.assertTrue(menu.slots.size() == 2 + 36, "L'etabli doit avoir 2 cases + l'inventaire");
         helper.assertTrue(menu.getSlot(0).mayPlace(new ItemStack(Items.IRON_SWORD)), "Une epee doit aller dans la case equipement");
         helper.assertTrue(menu.getSlot(0).mayPlace(new ItemStack(Items.DIAMOND_CHESTPLATE)), "Une armure doit aller dans la case equipement");
-        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.IRON_PICKAXE)), "Une pioche est refusee");
+        helper.assertTrue(menu.getSlot(0).mayPlace(new ItemStack(Items.IRON_PICKAXE)), "Une pioche va dans la case equipement (Voleur)");
+        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.STICK)), "Un baton est refuse");
+        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.SHIELD)), "Un bouclier est refuse");
         helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(ModItems.RUNE_FRAGMENT.get())), "Un eclat est refuse en case equipement");
         helper.assertTrue(menu.getSlot(1).mayPlace(new ItemStack(ModItems.RUNE_FRAGMENT_GIVRE.get())), "Un eclat va dans la case eclat");
         helper.assertFalse(menu.getSlot(1).mayPlace(new ItemStack(Items.DIAMOND)), "Un diamant est refuse en case eclat");
@@ -282,6 +284,136 @@ public final class RuneGameTests {
         helper.assertTrue(menu.getSlot(1).getItem().getCount() == 3, "Un seul eclat consomme au total");
         menu.removed(player);
         helper.assertTrue(count(player, Items.BOW) == 1 && count(player, ModItems.RUNE_FRAGMENT.get()) == 3, "Tout rendu, rien de plus");
+        helper.succeed();
+    }
+
+    // ---------- nouvelles runes ----------
+    private static ItemStack engraved(net.minecraft.world.item.Item item, String rune) {
+        ItemStack stack = new ItemStack(item);
+        RunicEquipment.applyRune(stack, rune);
+        return stack;
+    }
+
+    @GameTest(template = "empty")
+    public static void runesOnlyGoOnTheRightEquipment(GameTestHelper helper) {
+        ServerPlayer player = smith(helper);
+        RuneTypes.ALL.forEach(r -> RuneKnowledge.learn(player, r));
+        RuneWorkbenchMenu menu = openBench(helper, player);
+
+        Object[][] cases = {
+                {Items.IRON_PICKAXE, ModItems.RUNE_FRAGMENT_INFERNALE.get(), RuneWorkbenchMenu.Result.WRONG_EQUIPMENT},
+                {Items.IRON_SWORD, ModItems.RUNE_FRAGMENT_VIE.get(), RuneWorkbenchMenu.Result.WRONG_EQUIPMENT},
+                {Items.IRON_CHESTPLATE, ModItems.RUNE_FRAGMENT_VOLEUR.get(), RuneWorkbenchMenu.Result.WRONG_EQUIPMENT},
+                {Items.IRON_PICKAXE, ModItems.RUNE_FRAGMENT.get(), RuneWorkbenchMenu.Result.WRONG_EQUIPMENT},
+                {Items.IRON_PICKAXE, ModItems.RUNE_FRAGMENT_VOLEUR.get(), RuneWorkbenchMenu.Result.SUCCESS},
+                {Items.IRON_CHESTPLATE, ModItems.RUNE_FRAGMENT_VIE.get(), RuneWorkbenchMenu.Result.SUCCESS},
+                {Items.BOW, ModItems.RUNE_FRAGMENT_INFERNALE.get(), RuneWorkbenchMenu.Result.SUCCESS},
+                {Items.IRON_SWORD, ModItems.RUNE_FRAGMENT_NUIT.get(), RuneWorkbenchMenu.Result.SUCCESS},
+                {Items.IRON_AXE, ModItems.RUNE_FRAGMENT_DIVINE.get(), RuneWorkbenchMenu.Result.SUCCESS},
+        };
+        for (Object[] c : cases) {
+            menu.getSlot(0).set(new ItemStack((net.minecraft.world.item.Item) c[0]));
+            menu.getSlot(1).set(new ItemStack((net.minecraft.world.item.Item) c[1]));
+            RuneWorkbenchMenu.Result r = menu.engrave(player);
+            helper.assertTrue(r == c[2], c[1] + " sur " + c[0] + " : attendu " + c[2] + ", obtenu " + r);
+            boolean consumed = menu.getSlot(1).getItem().isEmpty();
+            helper.assertTrue(consumed == (c[2] == RuneWorkbenchMenu.Result.SUCCESS), "Eclat consomme seulement en cas de succes");
+            menu.getSlot(0).set(ItemStack.EMPTY);
+            menu.getSlot(1).set(ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void vieAddsMaxHealthOnArmor(GameTestHelper helper) {
+        ItemStack chest = engraved(Items.IRON_CHESTPLATE, RuneTypes.VIE);
+        double[] bonus = {0};
+        chest.forEachModifier(net.minecraft.world.entity.EquipmentSlot.CHEST, (attr, mod) -> {
+            if (attr.value() == net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()) bonus[0] += mod.amount();
+        });
+        helper.assertTrue(bonus[0] == fr.citizen.runes.event.RuneGameplayEvents.VIE_HEALTH_PER_PIECE,
+                "Plastron de Vie : +" + fr.citizen.runes.event.RuneGameplayEvents.VIE_HEALTH_PER_PIECE + " PV max (obtenu " + bonus[0] + ")");
+        double[] none = {0};
+        new ItemStack(Items.IRON_CHESTPLATE).forEachModifier(net.minecraft.world.entity.EquipmentSlot.CHEST, (attr, mod) -> {
+            if (attr.value() == net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()) none[0] += mod.amount();
+        });
+        helper.assertTrue(none[0] == 0, "Plastron normal : aucun bonus de vie");
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.entity.animal.IronGolem golem(GameTestHelper helper, BlockPos pos) {
+        net.minecraft.world.entity.animal.IronGolem golem = helper.spawn(net.minecraft.world.entity.EntityType.IRON_GOLEM, pos);
+        golem.setNoAi(true);
+        return golem;
+    }
+
+    @GameTest(template = "empty")
+    public static void infernaleMultipliesDamageByFour(GameTestHelper helper) {
+        ServerPlayer player = smith(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, engraved(Items.IRON_SWORD, RuneTypes.INFERNALE));
+        var target = golem(helper, new BlockPos(0, 1, 0));
+        float before = target.getHealth();
+        target.hurt(player.damageSources().playerAttack(player), 5.0F);
+        float dealt = before - target.getHealth();
+        helper.assertTrue(Math.abs(dealt - 20.0F) < 0.01F, "5 degats x4 = 20 (obtenu " + dealt + ")");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void divineHealsOnePercentOfTargetMaxHealth(GameTestHelper helper) {
+        ServerPlayer player = smith(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, engraved(Items.IRON_SWORD, RuneTypes.DIVINE));
+        player.setHealth(10.0F);
+        var target = golem(helper, new BlockPos(2, 1, 0));
+        target.hurt(player.damageSources().playerAttack(player), 2.0F);
+        float expected = 10.0F + target.getMaxHealth() * 0.01F;
+        helper.assertTrue(Math.abs(player.getHealth() - expected) < 0.01F, "Soin de 1 % de 100 PV = 1 (obtenu " + player.getHealth() + ")");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nuitStrikesSometimes(GameTestHelper helper) {
+        ServerPlayer player = smith(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, engraved(Items.IRON_SWORD, RuneTypes.NUIT));
+        int magic = 0;
+        for (int i = 0; i < 40; i++) {
+            var target = golem(helper, new BlockPos(i % 3, 1, 2));
+            float before = target.getHealth();
+            target.hurt(player.damageSources().playerAttack(player), 1.0F);
+            float dealt = before - target.getHealth();
+            if (dealt > 1.5F) magic++;
+            target.discard();
+        }
+        helper.assertTrue(magic > 0 && magic < 40, "Frappes magiques occasionnelles (" + magic + "/40)");
+        helper.succeed();
+    }
+
+    private static int droppedCount(GameTestHelper helper, BlockPos rel, net.minecraft.world.item.Item item) {
+        BlockPos abs = helper.absolutePos(rel);
+        int total = 0;
+        for (var e : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(1.5), e -> e.getItem().is(item))) {
+            total += e.getItem().getCount();
+        }
+        return total;
+    }
+
+    @GameTest(template = "empty")
+    public static void voleurMultipliesOreLootOnly(GameTestHelper helper) {
+        ServerPlayer player = smith(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, engraved(Items.IRON_PICKAXE, RuneTypes.VOLEUR));
+        BlockPos ore = new BlockPos(0, 1, 2);
+        helper.setBlock(ore, net.minecraft.world.level.block.Blocks.IRON_ORE);
+        player.gameMode.destroyBlock(helper.absolutePos(ore));
+        int raw = droppedCount(helper, ore, Items.RAW_IRON);
+        helper.assertTrue(raw == 4, "Minerai de fer : 1 fer brut x4 = 4 (obtenu " + raw + ")");
+
+        // bloc fabricable : pas de multiplication (sinon duplication infinie)
+        BlockPos glow = new BlockPos(2, 1, 2);
+        helper.setBlock(glow, net.minecraft.world.level.block.Blocks.GLOWSTONE);
+        player.gameMode.destroyBlock(helper.absolutePos(glow));
+        int dust = droppedCount(helper, glow, Items.GLOWSTONE_DUST);
+        helper.assertTrue(dust >= 2 && dust <= 4, "Glowstone non multipliee (obtenu " + dust + ")");
         helper.succeed();
     }
 }

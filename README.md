@@ -28,4 +28,20 @@ Mod de runes et de forge magique pour le serveur **Citizen**.
 - Rendu visuel distinctif des runes sur les objets.
 - Progression de forge et équilibrage des effets.
 
-Le workflow GitHub Actions compile le mod avec Java 21 et publie le JAR en artefact.
+Le workflow GitHub Actions compile le mod avec Java 21 et publie le JAR en artefact.## Runes
+
+| Rune | Se grave sur | Effet |
+|---|---|---|
+| Flamme | arme, armure | brûle la cible (+1 dégât) ; l'armure brûle l'attaquant |
+| Givre | arme, armure | ralentit la cible ; l'armure ralentit l'attaquant |
+| Foudre | arme, armure | +2 dégâts et révèle la cible ; l'armure révèle l'attaquant |
+| Vie | armure | +2 cœurs de vie maximum par pièce gravée |
+| Infernale | arme | dégâts ×4 |
+| Voleur | outil (pioche, pelle, houe, hache) | butin ×4 sur les minerais et les cultures |
+| Nuit | arme | 25 % de chance de frappe magique : +2 cœurs de dégâts et aveuglement 2 s |
+| Divine | arme | soigne le porteur de 1 % des PV max de la cible à chaque coup |
+
+Seuls les forgerons (Citizen Economy + Citizen Métiers) apprennent, fabriquent et gravent les runes.
+Les réglages sont des constantes en tête de `RuneGameplayEvents`.
+
+Le workflow GitHub Actions compile le mod, lance les GameTests et publie le JAR en artefact.
